@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  html, body {
+    background: #141416;
+    color: #fff;
+    width: 100%;
+    height: 176px;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    padding: 12px 14px;
+  }
+  .left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 50%;
+    padding-right: 8px;
+  }
+  .header-info {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #ff455b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .current-title {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 2px 0 auto 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.15;
+  }
+  .bottom-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .ring {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  svg {
+    transform: rotate(-90deg);
+    width: 40px;
+    height: 40px;
+  }
+  circle {
+    fill: none;
+    stroke-width: 3.8;
+  }
+  .bg-ring {
+    stroke: #2c2c30;
+  }
+  .progress-ring {
+    stroke: #ff455b;
+    stroke-linecap: round;
+    stroke-dasharray: 107;
+    stroke-dashoffset: 0;
+  }
+  .mins {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .next-box {
+    font-size: 10.5px;
+    color: #8e8e93;
+    line-height: 1.25;
+    overflow: hidden;
+  }
+  .next-box b {
+    color: #e5e5ea;
+    display: block;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .right {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    border-left: 1px solid #262629;
+    padding-left: 10px;
+  }
+  .lesson-item {
+    font-size: 11px;
+    color: #7c7c80;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+  }
+  .right.dense .lesson-item {
+    font-size: 9.8px;
+    line-height: 1.12;
+  }
+  .lesson-item.active {
+    color: #ff455b;
+    font-weight: 700;
+  }
+  .lesson-item.done {
+    color: #48484c;
+  }
+</style>
+</head>
+<body>
+
+<div class="left">
+  <div>
+    <div class="header-info" id="cabInfo">КАБ. — • УРОК —</div>
+    <div class="current-title" id="currentLesson">Перемена</div>
+  </div>
+  <div class="bottom-row">
+    <div class="ring">
+      <svg>
+        <circle class="bg-ring" cx="20" cy="20" r="17"/>
+        <circle class="progress-ring" id="ring" cx="20" cy="20" r="17"/>
+      </svg>
+      <div class="mins" id="minsLeft">—</div>
+    </div>
+    <div class="next-box">Далее:<b id="nextLesson">Нет уроков</b></div>
+  </div>
+</div>
+
+<div class="right" id="lessonList"></div>
+
+<script>
+  const schedule = {
+    1: [
+      { start: "08:00", end: "08:40", name: "Разг. о важном", cab: "10", icon: "💬" },
+      { start: "08:45", end: "09:25", name: "Англ. язык", cab: "4", icon: "🇬🇧" },
+      { start: "09:30", end: "10:10", name: "Химия", cab: "10", icon: "🧪" },
+      { start: "10:20", end: "11:00", name: "Русский язык", cab: "10", icon: "✍️" },
+      { start: "11:05", end: "11:45", name: "История", cab: "10", icon: "🏛️" },
+      { start: "11:50", end: "12:30", name: "ОБЗР", cab: "11", icon: "🛡️" },
+      { start: "12:35", end: "13:15", name: "Вер. и стат.", cab: "10", icon: "🎲" },
+      { start: "13:20", end: "14:00", name: "Физ-ра", cab: "12", icon: "⚽" },
+      { start: "15:00", end: "15:40", name: "Химия (доп)", cab: "3", icon: "⚗️" },
+      { start: "17:20", end: "18:00", name: "Юн. общ-вед", cab: "9", icon: "⚖️" }
+    ],
+    2: [
+      { start: "08:00", end: "08:40", name: "Литература", cab: "10", icon: "📖" },
+      { start: "08:45", end: "09:25", name: "Англ. язык", cab: "4", icon: "🇬🇧" },
+      { start: "09:30", end: "10:10", name: "Русский язык", cab: "10", icon: "✍️" },
+      { start: "10:20", end: "11:00", name: "Биология", cab: "10", icon: "🧬" },
+      { start: "11:05", end: "11:45", name: "Химия", cab: "10", icon: "🧪" },
+      { start: "11:50", end: "12:30", name: "Геометрия", cab: "10", icon: "📐" },
+      { start: "12:35", end: "13:15", name: "География", cab: "10", icon: "🌍" }
+    ],
+    3: [
+      { start: "08:00", end: "08:40", name: "Литература", cab: "10", icon: "📖" },
+      { start: "08:45", end: "09:25", name: "Информатика", cab: "11", icon: "💻" },
+      { start: "09:30", end: "10:10", name: "Физика", cab: "7", icon: "⚡" },
+      { start: "10:20", end: "11:00", name: "История", cab: "10", icon: "🏛️" },
+      { start: "11:05", end: "11:45", name: "Родн. лит-ра", cab: "8", icon: "📚" },
+      { start: "11:50", end: "12:30", name: "Алгебра", cab: "10", icon: "📊" },
+      { start: "12:35", end: "13:15", name: "Обществозн.", cab: "10", icon: "⚖️" }
+    ],
+    4: [
+      { start: "08:00", end: "08:40", name: "Родн. язык", cab: "8", icon: "🗣️" },
+      { start: "08:45", end: "09:25", name: "Русский язык", cab: "10", icon: "✍️" },
+      { start: "09:30", end: "10:10", name: "Химия", cab: "10", icon: "🧪" },
+      { start: "10:20", end: "11:00", name: "Осн. общ. хим.", cab: "10", icon: "⚗️" },
+      { start: "11:05", end: "11:45", name: "Алгебра", cab: "10", icon: "📊" },
+      { start: "11:50", end: "12:30", name: "Обществозн.", cab: "10", icon: "⚖️" },
+      { start: "12:35", end: "13:15", name: "Мои горизонты", cab: "10", icon: "🧭" }
+    ],
+    5: [
+      { start: "08:00", end: "08:40", name: "Биология", cab: "10", icon: "🧬" },
+      { start: "08:45", end: "09:25", name: "Англ. язык", cab: "4", icon: "🇬🇧" },
+      { start: "09:30", end: "10:10", name: "Литература", cab: "10", icon: "📖" },
+      { start: "10:20", end: "11:00", name: "Родн. язык", cab: "8", icon: "🗣️" },
+      { start: "11:05", end: "11:45", name: "Физика", cab: "7", icon: "⚡" },
+      { start: "11:50", end: "12:30", name: "Алгебра", cab: "10", icon: "📊" },
+      { start: "12:35", end: "13:15", name: "Физ-ра", cab: "12", icon: "⚽" }
+    ]
+  };
+
+  function toMin(t) {
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function update() {
+    const now = new Date();
+    let day = now.getDay();
+    const curMin = now.getHours() * 60 + now.getMinutes();
+
+    const isWeekend = (day === 0 || day === 6);
+    const displayDay = isWeekend ? 1 : day;
+    const lessons = schedule[displayDay] || [];
+
+    const listEl = document.getElementById('lessonList');
+    listEl.innerHTML = '';
+    listEl.className = 'right' + (lessons.length > 8 ? ' dense' : '');
+
+    let activeIdx = -1;
+    let nextIdx = -1;
+
+    if (!isWeekend) {
+      lessons.forEach((l, i) => {
+        const s = toMin(l.start);
+        const e = toMin(l.end);
+        if (curMin >= s && curMin < e) activeIdx = i;
+        if (curMin < s && nextIdx === -1) nextIdx = i;
+      });
+    }
+
+    lessons.forEach((l, i) => {
+      const div = document.createElement('div');
+      let cls = 'lesson-item';
+      if (i === activeIdx) cls += ' active';
+      else if (!isWeekend && toMin(l.end) <= curMin) cls += ' done';
+      div.className = cls;
+      div.textContent = `${i + 1}. ${l.name} (${l.cab})`;
+      listEl.appendChild(div);
+    });
+
+    const ring = document.getElementById('ring');
+    const circumference = 107;
+
+    if (isWeekend) {
+      document.getElementById('cabInfo').textContent = 'ВЫХОДНОЙ • ПН';
+      document.getElementById('currentLesson').textContent = '🎉 Отдых';
+      document.getElementById('minsLeft').textContent = '—';
+      ring.style.strokeDashoffset = circumference;
+      const first = lessons[0];
+      document.getElementById('nextLesson').textContent = first ? `${first.icon} ${first.name} (${first.cab})` : '—';
+    } else if (activeIdx !== -1) {
+      const l = lessons[activeIdx];
+      const s = toMin(l.start);
+      const e = toMin(l.end);
+      const left = e - curMin;
+      const total = e - s;
+      document.getElementById('cabInfo').textContent = `КАБ. ${l.cab} • УРОК ${activeIdx + 1}`;
+      document.getElementById('currentLesson').textContent = `${l.icon} ${l.name}`;
+      document.getElementById('minsLeft').textContent = left;
+      ring.style.strokeDashoffset = circumference - (left / total) * circumference;
+      const next = lessons[activeIdx + 1];
+      document.getElementById('nextLesson').textContent = next ? `${next.icon} ${next.name} (${next.cab})` : 'Конец уроков';
+    } else if (nextIdx !== -1) {
+      const next = lessons[nextIdx];
+      const left = toMin(next.start) - curMin;
+      document.getElementById('cabInfo').textContent = nextIdx === 0 ? 'ДО 1 УРОКА' : 'ПЕРЕМЕНА';
+      document.getElementById('currentLesson').textContent = '☕ Перерыв';
+      document.getElementById('minsLeft').textContent = left > 99 ? '99+' : left;
+      ring.style.strokeDashoffset = 0;
+      document.getElementById('nextLesson').textContent = `${next.icon} ${next.name} (${next.cab})`;
+    } else {
+      document.getElementById('cabInfo').textContent = 'УРОКИ ОКОНЧЕНЫ';
+      document.getElementById('currentLesson').textContent = '🏠 Свободен';
+      document.getElementById('minsLeft').textContent = '0';
+      ring.style.strokeDashoffset = circumference;
+      document.getElementById('nextLesson').textContent = 'До завтра';
+    }
+  }
+
+  update();
+  setInterval(update, 15000);
+</script>
+</body>
+</html>
